@@ -280,7 +280,16 @@ pj font list                      installed font families
 pj font set <family> [--tool <t>] set the font of all terminals, or one
 pj apply                          write the state to all files again
 pj init                           one-time setup (section 8)
+pj completions fish               print the fish completion script
 ```
+
+Shell completion: the fish script runs the hidden command
+`pj __complete <current word> <previous words...>`, which prints one
+candidate per line, with a description after a tab. Candidates come from
+the command definitions and from completion sources: theme set names,
+installed tool ids, the native themes of the tool given earlier on the
+line, override names, and installed font families. Other shells can use
+the same hidden command later.
 
 Every command that writes files accepts `--dry-run`, which prints each
 planned change with the changed lines of each file. `pj init` always

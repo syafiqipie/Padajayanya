@@ -1,15 +1,40 @@
 using System.CommandLine;
+using System.CommandLine.Completions;
 using Padajayanya.Cli;
 using Padajayanya.Core;
 using Padajayanya.Core.Adapters;
 
 var workspace = Workspace.Load(ToolEnvironment.FromSystem());
 
-Option<bool> DryRunOption() => new("--dry-run") { Description = "Show the changes, including file differences, without writing anything" };
-Option<string?> ToolOption(string description) => new("--tool") { Description = description };
+// A flag: the parser would otherwise offer "True" and "False" after it.
+Option<bool> Flag(string name, string description)
+{
+    var option = new Option<bool>(name) { Description = description };
+    option.CompletionSources.Clear();
+    return option;
+}
+
+Option<bool> DryRunOption() => Flag("--dry-run", "Show the changes, including file differences, without writing anything");
+IEnumerable<string> InstalledTools(ToolCapabilities capability) =>
+    workspace.Adapters.Where(a => a.Capabilities.HasFlag(capability) && a.IsInstalled()).Select(a => a.Id);
+
+// The parser asks every argument of a command for candidates, also an
+// argument that already has a value. Offer candidates only for the
+// argument that is empty or is being typed.
+IEnumerable<string> IfOpen(Argument argument, CompletionContext context, Func<IEnumerable<string>> candidates) =>
+    context.ParseResult.GetResult(argument)?.Tokens is [var token, ..] && token.Value != context.WordToComplete
+        ? []
+        : candidates();
+
+Option<string?> ToolOption(string description, ToolCapabilities capability = ToolCapabilities.Theme)
+{
+    var option = new Option<string?>("--tool") { Description = description };
+    option.CompletionSources.Add(_ => InstalledTools(capability));
+    return option;
+}
 
 // pj status
-var statusAll = new Option<bool>("--all") { Description = "Also list tools that are not installed" };
+var statusAll = Flag("--all", "Also list tools that are not installed");
 var status = new Command("status", "Show the theme and font of each tool, and differences from the chosen values") { statusAll };
 status.SetAction(r => Commands.Status(workspace, r.GetValue(statusAll)));
 
@@ -19,6 +44,7 @@ var themeList = new Command("list", "List theme sets, or the native themes of on
 themeList.SetAction(r => Commands.ThemeList(workspace, r.GetValue(listTool)));
 
 var setName = new Argument<string>("set") { Description = "Theme set name" };
+setName.CompletionSources.Add(c => IfOpen(setName, c, () => workspace.Sets.All.Select(s => s.Name)));
 var setTool = ToolOption("Use the set for this tool only (an override)");
 var setDry = DryRunOption();
 var themeSet = new Command("set", "Choose the global theme set, or a theme set for one tool") { setName, setTool, setDry };
@@ -26,12 +52,21 @@ themeSet.SetAction(r => Commands.ThemeSet(workspace, r.GetValue(setName)!, r.Get
 
 var nativeTool = new Argument<string>("tool") { Description = "Tool id" };
 var nativeTheme = new Argument<string>("theme") { Description = "Theme name as the tool knows it" };
+nativeTool.CompletionSources.Add(c => IfOpen(nativeTool, c, () => InstalledTools(ToolCapabilities.Theme)));
+nativeTheme.CompletionSources.Add(context => IfOpen(nativeTheme, context, () =>
+    // GetValue throws while a required argument is missing, so read the token instead.
+    context.ParseResult.GetResult(nativeTool)?.Tokens is [var toolToken, ..]
+    && workspace.FindAdapter(toolToken.Value) is { } adapter
+    && adapter.IsInstalled()
+        ? adapter.ListNativeThemes()
+        : []));
 var nativeDry = DryRunOption();
 var themeNative = new Command("native", "Give one tool a theme by its own name (an override)") { nativeTool, nativeTheme, nativeDry };
 themeNative.SetAction(r => Commands.ThemeNative(workspace, r.GetValue(nativeTool)!, r.GetValue(nativeTheme)!, r.GetValue(nativeDry)));
 
 var resetTool = new Argument<string?>("tool") { Description = "Tool id", Arity = ArgumentArity.ZeroOrOne };
-var resetAll = new Option<bool>("--all") { Description = "Remove all theme overrides" };
+resetTool.CompletionSources.Add(c => IfOpen(resetTool, c, () => workspace.Store.Load().Overrides.Keys));
+var resetAll = Flag("--all", "Remove all theme overrides");
 var resetDry = DryRunOption();
 var themeReset = new Command("reset", "Remove a tool's theme override, so it follows the global set") { resetTool, resetAll, resetDry };
 themeReset.SetAction(r => Commands.ThemeReset(workspace, r.GetValue(resetTool), r.GetValue(resetAll), r.GetValue(resetDry)));
@@ -43,7 +78,8 @@ var fontList = new Command("list", "List installed font families");
 fontList.SetAction(_ => Commands.FontList(workspace));
 
 var fontFamily = new Argument<string>("family") { Description = "Font family name" };
-var fontTool = ToolOption("Set the font of this terminal only (an override)");
+fontFamily.CompletionSources.Add(c => IfOpen(fontFamily, c, () => new FcListFontCatalog(workspace.Environment.Processes).ListFamilies()));
+var fontTool = ToolOption("Set the font of this terminal only (an override)", ToolCapabilities.Font);
 var fontDry = DryRunOption();
 var fontSet = new Command("set", "Set the font of all terminals, or of one") { fontFamily, fontTool, fontDry };
 fontSet.SetAction(r => Commands.FontSet(workspace, r.GetValue(fontFamily)!, r.GetValue(fontTool), r.GetValue(fontDry)));
@@ -56,14 +92,27 @@ var apply = new Command("apply", "Write the chosen values to all tools again") {
 apply.SetAction(r => Commands.Apply(workspace, r.GetValue(applyDry)));
 
 var initDry = DryRunOption();
-var initYes = new Option<bool>("--yes") { Description = "Apply without asking for confirmation" };
+var initYes = Flag("--yes", "Apply without asking for confirmation");
 var init = new Command("init", "One-time setup: create the files pj manages, without changing any appearance") { initDry, initYes };
 init.SetAction(r => Commands.Init(workspace, r.GetValue(initDry), r.GetValue(initYes)));
 
+// pj completions <shell>
+var completionsShell = new Argument<string>("shell") { Description = "Shell name; only fish is supported" };
+completionsShell.CompletionSources.Add("fish");
+var completions = new Command("completions", "Print the shell completion script") { completionsShell };
+completions.SetAction(r => Completion.PrintScript(r.GetValue(completionsShell)!));
+
 var root = new RootCommand("pj (Padajayanya): show and change the theme and font of terminal tools")
 {
-    status, theme, font, apply, init,
+    status, theme, font, apply, init, completions,
 };
+
+// Called by the completion script: pj __complete <current word> <words before it...>
+if (args is [Completion.Command, var currentWord, .. var previousWords])
+{
+    return Completion.PrintCandidates(root, currentWord, previousWords);
+}
+
 return root.Parse(args).Invoke();
 
 namespace Padajayanya.Cli

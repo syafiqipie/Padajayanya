@@ -19,7 +19,11 @@ dotnet test
 ```
 dotnet publish src/Padajayanya.Cli -c Release -o ~/.local/share/padajayanya
 ln -s ~/.local/share/padajayanya/pj ~/.local/bin/pj
+pj completions fish > ~/.config/fish/completions/pj.fish
 ```
+
+The fish completion script calls `pj` for its candidates, so it does not
+need to be written again after an update.
 
 ## First use
 

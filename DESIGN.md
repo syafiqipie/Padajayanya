@@ -170,7 +170,7 @@ Yazi has no phase 1 setting. Its theme is not managed.
 ```
 src/Padajayanya.Core     models, theme sets, state, adapters, file writing
 src/Padajayanya.Cli      command-line interface (executable `pj`)
-src/Padajayanya.Gui      Avalonia desktop interface (phase 1b)
+src/Padajayanya.Gui      Avalonia desktop interface (phase 1c)
 tests/Padajayanya.Tests  unit tests for Core
 ```
 
@@ -212,6 +212,7 @@ the same name.
 ```toml
 name = "everforest-light"
 variant = "light"            # "light" or "dark"
+pair = "everforest-dark"     # optional: the set of the other variant
 
 [tools]                      # native theme per tool
 alacritty = "everforest_light"
@@ -246,6 +247,8 @@ match, else `light` or `dark`. Claude Code uses `light-ansi` or
 
 ```toml
 theme_set = "everforest-light"
+light_set = "everforest-light" # used by `pj mode light`
+dark_set  = "everforest-dark"  # used by `pj mode dark`
 font      = "Iosevka"          # all terminals
 
 [overrides.glow]
@@ -259,6 +262,13 @@ ghostty = "CaskaydiaCove Nerd Font"
 ```
 
 - An override is either a native theme or another theme set.
+- `pj theme set <set>` stores the set in `light_set` or `dark_set`,
+  according to its variant. If the set has a `pair`, the pair is stored
+  in the other slot.
+- `pj mode light|dark|toggle` sets `theme_set` to `light_set` or
+  `dark_set`. If that slot is empty, the pair of the current set is used.
+  The mode is the variant of `theme_set`; it is not stored separately.
+- Overrides apply in both modes.
 - Changing `theme_set` does not clear overrides. Overrides are removed
   only by an explicit reset.
 - The real config files are the source of truth for what is applied.
@@ -291,6 +301,7 @@ pj theme set <set>                set the global theme set
 pj theme set <set> --tool <tool>  override one tool with a theme set
 pj theme native <tool> <theme>    override one tool with a native theme
 pj theme reset <tool> | --all     remove overrides
+pj mode [light|dark|toggle]       switch to the light or dark set; show both
 pj font list                      installed font families
 pj font set <family> [--tool <t>] set the font of all terminals, or one
 pj apply                          write the state to all files again
@@ -351,7 +362,9 @@ Each owned file is created with the value that is currently in effect, so
 1. Theme and font.
    - 1a. Core and CLI: theme sets, overrides, font, all adapters in
      section 3.1, Linux. Done 2026-12-10.
-   - 1b. GUI.
+   - 1b. Light and dark mode inside pj: set pairs, `pj mode`. Done
+     2026-12-10.
+   - 1c. GUI.
 2. Style (`fancy` / `plain`), section 3.2.
 3. Custom fish and lsd themes, so that theme sets cover them:
    - fish: theme files written to `~/.config/fish/themes/`, which
@@ -359,9 +372,17 @@ Each owned file is created with the value that is currently in effect, so
    - lsd: theme files added to the lsd theme library.
    - Built-in theme sets get `fish` and `lsd` entries.
 4. macOS paths and testing.
-5. Later: follow the system light/dark setting (freedesktop portal on
-   Linux, appearance setting on macOS); generate tmux, lsd and glow themes
-   from a color palette instead of keeping library files.
+5. Later, and possibly never: connect `pj mode` to the system light/dark
+   setting.
+   - Noctalia (checked 2026-12-10, version 5.4.1): `noctalia msg
+     theme-mode-set <mode>` switches the system. The hook
+     `hooks.theme_mode_changed` runs commands on a change, with
+     `NOCTALIA_THEME_MODE` set.
+   - Other Linux desktops: the freedesktop portal setting
+     `org.freedesktop.appearance color-scheme` and its change signal.
+   - macOS: the system appearance setting.
+6. Later: generate tmux, lsd and glow themes from a color palette instead
+   of keeping library files.
 
 ## 12. Open questions
 

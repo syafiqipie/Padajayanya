@@ -1,5 +1,6 @@
 name = "everforest-light"
 variant = "light"
+pair = "everforest-dark"
 
 [tools]
 alacritty = "everforest_light"

@@ -96,6 +96,13 @@ var initYes = Flag("--yes", "Apply without asking for confirmation");
 var init = new Command("init", "One-time setup: create the files pj manages, without changing any appearance") { initDry, initYes };
 init.SetAction(r => Commands.Init(workspace, r.GetValue(initDry), r.GetValue(initYes)));
 
+// pj mode [light|dark|toggle]
+var modeName = new Argument<string?>("mode") { Description = "light, dark, or toggle; omit to show the current mode", Arity = ArgumentArity.ZeroOrOne };
+modeName.AcceptOnlyFromAmong("light", "dark", "toggle");
+var modeDry = DryRunOption();
+var mode = new Command("mode", "Switch between the light and the dark theme set") { modeName, modeDry };
+mode.SetAction(r => Commands.Mode(workspace, r.GetValue(modeName), r.GetValue(modeDry)));
+
 // pj completions <shell>
 var completionsShell = new Argument<string>("shell") { Description = "Shell name; only fish is supported" };
 completionsShell.CompletionSources.Add("fish");
@@ -104,7 +111,7 @@ completions.SetAction(r => Completion.PrintScript(r.GetValue(completionsShell)!)
 
 var root = new RootCommand("pj (Padajayanya): show and change the theme and font of terminal tools")
 {
-    status, theme, font, apply, init, completions,
+    status, theme, mode, font, apply, init, completions,
 };
 
 // Called by the completion script: pj __complete <current word> <words before it...>
@@ -128,6 +135,7 @@ namespace Padajayanya.Cli
             }
 
             Console.WriteLine($"Theme set: {state.ThemeSet ?? "-"}");
+            Console.WriteLine($"Mode:      {ws.CurrentMode(state) ?? "-"} (light: {state.LightSet ?? "-"}, dark: {state.DarkSet ?? "-"})");
             Console.WriteLine($"Font:      {state.Font ?? "-"}");
             foreach (var (tool, entry) in state.Overrides)
             {
@@ -198,7 +206,7 @@ namespace Padajayanya.Cli
 
         public static int ThemeSet(Workspace ws, string setName, string? toolId, bool dryRun)
         {
-            if (!ws.Sets.TryGet(setName, out _))
+            if (!ws.Sets.TryGet(setName, out var set))
             {
                 Console.Error.WriteLine($"error: no theme set '{setName}'. Known sets: {string.Join(", ", ws.Sets.All.Select(s => s.Name))}");
                 return 2;
@@ -207,7 +215,7 @@ namespace Padajayanya.Cli
             var state = ws.Store.Load().Clone();
             if (toolId is null)
             {
-                state.ThemeSet = setName;
+                ws.ChooseSet(state, set);
             }
             else if (FindTool(ws, toolId) is { } adapter)
             {
@@ -215,6 +223,26 @@ namespace Padajayanya.Cli
             }
             else
             {
+                return 2;
+            }
+
+            return Commit(ws, state, dryRun);
+        }
+
+        public static int Mode(Workspace ws, string? mode, bool dryRun)
+        {
+            var state = ws.Store.Load().Clone();
+            if (mode is null)
+            {
+                Console.WriteLine($"Mode:  {ws.CurrentMode(state) ?? "-"}");
+                Console.WriteLine($"Light: {state.LightSet ?? "-"}");
+                Console.WriteLine($"Dark:  {state.DarkSet ?? "-"}");
+                return 0;
+            }
+
+            if (ws.SwitchMode(state, mode) is { } error)
+            {
+                Console.Error.WriteLine($"error: {error}");
                 return 2;
             }
 

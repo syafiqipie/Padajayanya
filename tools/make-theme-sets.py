@@ -57,6 +57,34 @@ SETS = {
     "sonokai":              ("dark",  "sonokai",              "Sonokai",                "sonokai",              "sonokai",              "dark"),
 }
 
+# The set of the other variant that `pj mode` switches to. Sets without an
+# entry have no counterpart in all four terminal and editor tools.
+PAIRS = {
+    "catppuccin-latte": "catppuccin-mocha",
+    "catppuccin-frappe": "catppuccin-latte",
+    "catppuccin-macchiato": "catppuccin-latte",
+    "catppuccin-mocha": "catppuccin-latte",
+    "gruvbox-dark": "gruvbox-light",
+    "gruvbox-light": "gruvbox-dark",
+    "tokyonight-night": "tokyonight-day",
+    "tokyonight-storm": "tokyonight-day",
+    "tokyonight-day": "tokyonight-night",
+    "nord": "nord-light",
+    "nord-light": "nord",
+    "solarized-dark": "solarized-light",
+    "solarized-light": "solarized-dark",
+    "rose-pine": "rose-pine-dawn",
+    "rose-pine-moon": "rose-pine-dawn",
+    "rose-pine-dawn": "rose-pine",
+    "one-dark": "one-light",
+    "one-light": "one-dark",
+    "github-dark": "github-light",
+    "github-light": "github-dark",
+    "ayu-dark": "ayu-light",
+    "ayu-mirage": "ayu-light",
+    "ayu-light": "ayu-dark",
+}
+
 TOOLS = ["alacritty", "ghostty", "helix", "mitos", "glow"]
 
 
@@ -104,6 +132,11 @@ def main():
         for tool, theme in zip(TOOLS, themes)
         if theme not in available[tool]
     ]
+    missing += [
+        f"{name}: pair '{pair}' is not a set of the other variant"
+        for name, pair in PAIRS.items()
+        if name not in SETS or pair not in SETS or SETS[pair][0] == SETS[name][0]
+    ]
     if missing:
         sys.exit("\n".join(missing))
 
@@ -111,7 +144,8 @@ def main():
         (OUT / "themes" / f"{name}.toml").write_text(
             f'name = "{name}"\n'
             f'variant = "{variant}"\n'
-            f"\n"
+            + (f'pair = "{PAIRS[name]}"\n' if name in PAIRS else "")
+            + f"\n"
             f"[tools]\n"
             f'alacritty = "{alacritty}"\n'
             f'ghostty   = "{ghostty}"\n'

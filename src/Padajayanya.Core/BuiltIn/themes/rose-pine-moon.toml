@@ -1,5 +1,6 @@
 name = "rose-pine-moon"
 variant = "dark"
+pair = "rose-pine-dawn"
 
 [tools]
 alacritty = "rose_pine_moon"

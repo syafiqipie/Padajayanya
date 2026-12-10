@@ -95,6 +95,86 @@ public sealed class Workspace(ToolEnvironment env, IReadOnlyList<IToolAdapter> a
             : new Resolved(state.Font, ValueSource.GlobalFont, "global");
     }
 
+    /// <summary>
+    /// Makes <paramref name="set"/> the global set and stores it as the set
+    /// for its variant. If the set names a pair, the pair becomes the set
+    /// for the other variant.
+    /// </summary>
+    public void ChooseSet(PjState state, ThemeSet set)
+    {
+        state.ThemeSet = set.Name;
+        var pair = set.Pair is not null && Sets.TryGet(set.Pair, out var found) && found.Variant != set.Variant ? found : null;
+        foreach (var chosen in new[] { set, pair })
+        {
+            switch (chosen?.Variant)
+            {
+                case "light":
+                    state.LightSet = chosen.Name;
+                    break;
+                case "dark":
+                    state.DarkSet = chosen.Name;
+                    break;
+            }
+        }
+    }
+
+    /// <summary>The variant ("light" or "dark") of the global set, or null when unknown.</summary>
+    public string? CurrentMode(PjState state) =>
+        state.ThemeSet is not null && Sets.TryGet(state.ThemeSet, out var set) ? set.Variant : null;
+
+    /// <summary>
+    /// Switches the global set to the set stored for <paramref name="mode"/>
+    /// ("light", "dark", or "toggle"). Returns an error message, or null.
+    /// </summary>
+    public string? SwitchMode(PjState state, string mode)
+    {
+        if (mode == "toggle")
+        {
+            mode = CurrentMode(state) switch
+            {
+                "light" => "dark",
+                "dark" => "light",
+                _ => "",
+            };
+            if (mode.Length == 0)
+            {
+                return "the current theme set has no light or dark variant; use `pj mode light` or `pj mode dark`";
+            }
+        }
+
+        var target = mode switch
+        {
+            "light" => state.LightSet,
+            "dark" => state.DarkSet,
+            _ => throw new ArgumentException($"unknown mode '{mode}'", nameof(mode)),
+        };
+        // An empty slot falls back to the pair of the current set, as if
+        // that set had been chosen with `pj theme set`.
+        if (target is null
+            && state.ThemeSet is not null
+            && Sets.TryGet(state.ThemeSet, out var current)
+            && current.Pair is not null
+            && Sets.TryGet(current.Pair, out var pair)
+            && pair.Variant == mode)
+        {
+            ChooseSet(state, current);
+            target = pair.Name;
+        }
+
+        if (target is null)
+        {
+            return $"no {mode} theme set chosen yet; choose one with `pj theme set <{mode} set>`";
+        }
+
+        if (!Sets.TryGet(target, out _))
+        {
+            return $"the {mode} theme set '{target}' no longer exists; choose another with `pj theme set`";
+        }
+
+        state.ThemeSet = target;
+        return null;
+    }
+
     public IReadOnlyList<ToolStatus> Status(PjState state) =>
         Adapters.Select(adapter =>
         {

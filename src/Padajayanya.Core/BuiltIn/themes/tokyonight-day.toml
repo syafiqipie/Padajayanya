@@ -1,5 +1,6 @@
 name = "tokyonight-day"
 variant = "light"
+pair = "tokyonight-night"
 
 [tools]
 alacritty = "tokyo_night_light"

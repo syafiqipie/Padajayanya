@@ -1,5 +1,6 @@
 name = "github-light"
 variant = "light"
+pair = "github-dark"
 
 [tools]
 alacritty = "github_light"

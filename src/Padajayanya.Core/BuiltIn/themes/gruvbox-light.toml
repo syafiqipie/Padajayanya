@@ -1,5 +1,6 @@
 name = "gruvbox-light"
 variant = "light"
+pair = "gruvbox-dark"
 
 [tools]
 alacritty = "gruvbox_light"

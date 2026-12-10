@@ -1,5 +1,6 @@
 name = "catppuccin-latte"
 variant = "light"
+pair = "catppuccin-mocha"
 
 [tools]
 alacritty = "catppuccin_latte"

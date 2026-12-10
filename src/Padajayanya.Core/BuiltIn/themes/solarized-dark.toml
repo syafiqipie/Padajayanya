@@ -1,5 +1,6 @@
 name = "solarized-dark"
 variant = "dark"
+pair = "solarized-light"
 
 [tools]
 alacritty = "solarized_dark"

@@ -5,7 +5,8 @@ using Tomlyn.Model;
 namespace Padajayanya.Core;
 
 /// <summary>A named mapping from tool id to that tool's native theme name.</summary>
-public sealed record ThemeSet(string Name, string? Variant, IReadOnlyDictionary<string, string> Tools, string Source);
+/// <param name="Pair">The set of the other variant to use with this one, for <c>pj mode</c>.</param>
+public sealed record ThemeSet(string Name, string? Variant, IReadOnlyDictionary<string, string> Tools, string Source, string? Pair = null);
 
 public sealed class ThemeSetCatalog
 {
@@ -73,6 +74,7 @@ public sealed class ThemeSetCatalog
             model.TryGetValue("name", out var name) && name is string s ? s : fallbackName,
             model.TryGetValue("variant", out var variant) ? variant as string : null,
             tools,
-            source);
+            source,
+            model.TryGetValue("pair", out var pair) ? pair as string : null);
     }
 }

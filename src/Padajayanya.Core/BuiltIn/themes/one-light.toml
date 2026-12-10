@@ -1,5 +1,6 @@
 name = "one-light"
 variant = "light"
+pair = "one-dark"
 
 [tools]
 alacritty = "one_light"

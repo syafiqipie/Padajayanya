@@ -1,5 +1,6 @@
 name = "tokyonight-storm"
 variant = "dark"
+pair = "tokyonight-day"
 
 [tools]
 alacritty = "tokyo_night_storm"

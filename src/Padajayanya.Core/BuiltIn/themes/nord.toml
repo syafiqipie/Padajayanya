@@ -1,5 +1,6 @@
 name = "nord"
 variant = "dark"
+pair = "nord-light"
 
 [tools]
 alacritty = "nord"

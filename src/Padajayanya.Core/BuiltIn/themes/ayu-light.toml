@@ -1,5 +1,6 @@
 name = "ayu-light"
 variant = "light"
+pair = "ayu-dark"
 
 [tools]
 alacritty = "ayu_light"

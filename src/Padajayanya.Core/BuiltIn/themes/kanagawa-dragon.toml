@@ -1,0 +1,11 @@
+name = "kanagawa-dragon"
+variant = "dark"
+
+[tools]
+alacritty = "kanagawa_dragon"
+ghostty   = "Kanagawa Dragon"
+helix     = "kanagawa-dragon"
+mitos     = "kanagawa-dragon"
+glow      = "dark"
+tmux      = "kanagawa-dragon"
+claude    = "dark-ansi"

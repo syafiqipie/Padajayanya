@@ -1,0 +1,11 @@
+name = "carbonfox"
+variant = "dark"
+
+[tools]
+alacritty = "carbonfox"
+ghostty   = "Carbonfox"
+helix     = "carbonfox"
+mitos     = "carbonfox"
+glow      = "dark"
+tmux      = "carbonfox"
+claude    = "dark-ansi"

@@ -1,0 +1,11 @@
+name = "github-dark"
+variant = "dark"
+
+[tools]
+alacritty = "github_dark"
+ghostty   = "GitHub Dark"
+helix     = "github_dark"
+mitos     = "github_dark"
+glow      = "dark"
+tmux      = "github-dark"
+claude    = "dark-ansi"

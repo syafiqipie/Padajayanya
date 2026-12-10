@@ -1,0 +1,11 @@
+name = "catppuccin-mocha"
+variant = "dark"
+
+[tools]
+alacritty = "catppuccin_mocha"
+ghostty   = "Catppuccin Mocha"
+helix     = "catppuccin_mocha"
+mitos     = "catppuccin_mocha"
+glow      = "dark"
+tmux      = "catppuccin-mocha"
+claude    = "dark-ansi"

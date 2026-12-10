@@ -1,0 +1,11 @@
+name = "dracula"
+variant = "dark"
+
+[tools]
+alacritty = "dracula"
+ghostty   = "Dracula"
+helix     = "dracula"
+mitos     = "dracula"
+glow      = "dracula"
+tmux      = "dracula"
+claude    = "dark-ansi"

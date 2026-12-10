@@ -1,0 +1,11 @@
+name = "catppuccin-macchiato"
+variant = "dark"
+
+[tools]
+alacritty = "catppuccin_macchiato"
+ghostty   = "Catppuccin Macchiato"
+helix     = "catppuccin_macchiato"
+mitos     = "catppuccin_macchiato"
+glow      = "dark"
+tmux      = "catppuccin-macchiato"
+claude    = "dark-ansi"

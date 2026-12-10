@@ -1,0 +1,11 @@
+name = "ayu-dark"
+variant = "dark"
+
+[tools]
+alacritty = "ayu_dark"
+ghostty   = "Ayu"
+helix     = "ayu_dark"
+mitos     = "ayu_dark"
+glow      = "dark"
+tmux      = "ayu-dark"
+claude    = "dark-ansi"

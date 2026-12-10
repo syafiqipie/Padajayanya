@@ -1,0 +1,11 @@
+name = "solarized-dark"
+variant = "dark"
+
+[tools]
+alacritty = "solarized_dark"
+ghostty   = "iTerm2 Solarized Dark"
+helix     = "solarized_dark"
+mitos     = "solarized_dark"
+glow      = "dark"
+tmux      = "solarized-dark"
+claude    = "dark-ansi"

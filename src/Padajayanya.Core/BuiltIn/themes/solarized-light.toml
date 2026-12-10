@@ -1,0 +1,11 @@
+name = "solarized-light"
+variant = "light"
+
+[tools]
+alacritty = "solarized_light"
+ghostty   = "iTerm2 Solarized Light"
+helix     = "solarized_light"
+mitos     = "solarized_light"
+glow      = "light"
+tmux      = "solarized-light"
+claude    = "light-ansi"

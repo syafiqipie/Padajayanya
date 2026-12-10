@@ -1,0 +1,11 @@
+name = "kanagawa-wave"
+variant = "dark"
+
+[tools]
+alacritty = "kanagawa_wave"
+ghostty   = "Kanagawa Wave"
+helix     = "kanagawa"
+mitos     = "kanagawa"
+glow      = "dark"
+tmux      = "kanagawa-wave"
+claude    = "dark-ansi"

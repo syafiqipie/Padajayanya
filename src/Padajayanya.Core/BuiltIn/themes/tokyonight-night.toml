@@ -1,0 +1,11 @@
+name = "tokyonight-night"
+variant = "dark"
+
+[tools]
+alacritty = "tokyo_night"
+ghostty   = "TokyoNight Night"
+helix     = "tokyonight"
+mitos     = "tokyonight"
+glow      = "tokyo-night"
+tmux      = "tokyonight-night"
+claude    = "dark-ansi"

@@ -1,0 +1,11 @@
+name = "catppuccin-frappe"
+variant = "dark"
+
+[tools]
+alacritty = "catppuccin_frappe"
+ghostty   = "Catppuccin Frappe"
+helix     = "catppuccin_frappe"
+mitos     = "catppuccin_frappe"
+glow      = "dark"
+tmux      = "catppuccin-frappe"
+claude    = "dark-ansi"

@@ -1,0 +1,11 @@
+name = "rose-pine-dawn"
+variant = "light"
+
+[tools]
+alacritty = "rose_pine_dawn"
+ghostty   = "Rose Pine Dawn"
+helix     = "rose_pine_dawn"
+mitos     = "rose_pine_dawn"
+glow      = "light"
+tmux      = "rose-pine-dawn"
+claude    = "light-ansi"

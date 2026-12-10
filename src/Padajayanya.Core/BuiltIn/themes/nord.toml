@@ -1,0 +1,11 @@
+name = "nord"
+variant = "dark"
+
+[tools]
+alacritty = "nord"
+ghostty   = "Nord"
+helix     = "nord"
+mitos     = "nord"
+glow      = "dark"
+tmux      = "nord"
+claude    = "dark-ansi"

@@ -1,0 +1,11 @@
+name = "monokai-pro"
+variant = "dark"
+
+[tools]
+alacritty = "monokai_pro"
+ghostty   = "Monokai Pro"
+helix     = "monokai_pro"
+mitos     = "monokai_pro"
+glow      = "dark"
+tmux      = "monokai-pro"
+claude    = "dark-ansi"

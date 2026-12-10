@@ -1,0 +1,11 @@
+name = "one-light"
+variant = "light"
+
+[tools]
+alacritty = "one_light"
+ghostty   = "Atom One Light"
+helix     = "onelight"
+mitos     = "onelight"
+glow      = "light"
+tmux      = "one-light"
+claude    = "light-ansi"

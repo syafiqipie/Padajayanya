@@ -1,0 +1,11 @@
+name = "github-light"
+variant = "light"
+
+[tools]
+alacritty = "github_light"
+ghostty   = "GitHub Light Default"
+helix     = "github_light"
+mitos     = "github_light"
+glow      = "light"
+tmux      = "github-light"
+claude    = "light-ansi"

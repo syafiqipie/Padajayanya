@@ -67,6 +67,22 @@ public class StateAndResolutionTests
     }
 
     [Fact]
+    public void BuiltInThemeSets_AreConsistent()
+    {
+        using var home = new TempHome();
+        var tmuxThemes = BuiltInResources.List("tmux").Select(r => Path.GetFileNameWithoutExtension(r.Name)).ToHashSet();
+        var sets = ThemeSetCatalog.Load(home.Env).All;
+
+        Assert.True(sets.Count >= 30);
+        foreach (var set in sets)
+        {
+            Assert.Contains(set.Variant, new[] { "light", "dark" });
+            Assert.Contains(set.Tools["tmux"], tmuxThemes);
+            Assert.Equal(set.Variant + "-ansi", set.Tools["claude"]);
+        }
+    }
+
+    [Fact]
     public void UserThemeSet_ReplacesBuiltInSetOfSameName()
     {
         using var home = new TempHome();

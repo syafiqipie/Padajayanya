@@ -1,0 +1,11 @@
+name = "gruvbox-light"
+variant = "light"
+
+[tools]
+alacritty = "gruvbox_light"
+ghostty   = "Gruvbox Light"
+helix     = "gruvbox_light"
+mitos     = "gruvbox_light"
+glow      = "light"
+tmux      = "gruvbox-light"
+claude    = "light-ansi"

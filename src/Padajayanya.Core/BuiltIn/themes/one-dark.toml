@@ -1,0 +1,11 @@
+name = "one-dark"
+variant = "dark"
+
+[tools]
+alacritty = "one_dark"
+ghostty   = "Atom One Dark"
+helix     = "onedark"
+mitos     = "onedark"
+glow      = "dark"
+tmux      = "one-dark"
+claude    = "dark-ansi"

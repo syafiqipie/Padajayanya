@@ -1,0 +1,11 @@
+name = "gruvbox-dark"
+variant = "dark"
+
+[tools]
+alacritty = "gruvbox_dark"
+ghostty   = "Gruvbox Dark"
+helix     = "gruvbox"
+mitos     = "gruvbox"
+glow      = "dark"
+tmux      = "gruvbox-dark"
+claude    = "dark-ansi"

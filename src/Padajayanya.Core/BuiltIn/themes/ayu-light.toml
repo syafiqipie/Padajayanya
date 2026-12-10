@@ -1,0 +1,11 @@
+name = "ayu-light"
+variant = "light"
+
+[tools]
+alacritty = "ayu_light"
+ghostty   = "Ayu Light"
+helix     = "ayu_light"
+mitos     = "ayu_light"
+glow      = "light"
+tmux      = "ayu-light"
+claude    = "light-ansi"

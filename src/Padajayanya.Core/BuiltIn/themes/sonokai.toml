@@ -1,0 +1,11 @@
+name = "sonokai"
+variant = "dark"
+
+[tools]
+alacritty = "sonokai"
+ghostty   = "Sonokai"
+helix     = "sonokai"
+mitos     = "sonokai"
+glow      = "dark"
+tmux      = "sonokai"
+claude    = "dark-ansi"

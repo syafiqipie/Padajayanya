@@ -1,0 +1,11 @@
+name = "nord-light"
+variant = "light"
+
+[tools]
+alacritty = "nord_light"
+ghostty   = "Nord Light"
+helix     = "nord_light"
+mitos     = "nord_light"
+glow      = "light"
+tmux      = "nord-light"
+claude    = "light-ansi"

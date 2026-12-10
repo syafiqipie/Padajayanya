@@ -1,0 +1,11 @@
+name = "nightfox"
+variant = "dark"
+
+[tools]
+alacritty = "nightfox"
+ghostty   = "Nightfox"
+helix     = "nightfox"
+mitos     = "nightfox"
+glow      = "dark"
+tmux      = "nightfox"
+claude    = "dark-ansi"

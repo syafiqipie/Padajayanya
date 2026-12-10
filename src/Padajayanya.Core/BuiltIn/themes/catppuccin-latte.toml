@@ -1,0 +1,11 @@
+name = "catppuccin-latte"
+variant = "light"
+
+[tools]
+alacritty = "catppuccin_latte"
+ghostty   = "Catppuccin Latte"
+helix     = "catppuccin_latte"
+mitos     = "catppuccin_latte"
+glow      = "light"
+tmux      = "catppuccin-latte"
+claude    = "light-ansi"

@@ -1,0 +1,11 @@
+name = "rose-pine-moon"
+variant = "dark"
+
+[tools]
+alacritty = "rose_pine_moon"
+ghostty   = "Rose Pine Moon"
+helix     = "rose_pine_moon"
+mitos     = "rose_pine_moon"
+glow      = "dark"
+tmux      = "rose-pine-moon"
+claude    = "dark-ansi"

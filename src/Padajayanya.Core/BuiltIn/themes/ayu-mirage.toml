@@ -1,0 +1,11 @@
+name = "ayu-mirage"
+variant = "dark"
+
+[tools]
+alacritty = "ayu_mirage"
+ghostty   = "Ayu Mirage"
+helix     = "ayu_mirage"
+mitos     = "ayu_mirage"
+glow      = "dark"
+tmux      = "ayu-mirage"
+claude    = "dark-ansi"

@@ -28,7 +28,7 @@ IEnumerable<string> IfOpen(Argument argument, CompletionContext context, Func<IE
 
 Option<string?> ToolOption(string description, ToolCapabilities capability = ToolCapabilities.Theme)
 {
-    var option = new Option<string?>("--tool") { Description = description };
+    var option = new Option<string?>("--tool") { Description = description, HelpName = "tool" };
     option.CompletionSources.Add(_ => InstalledTools(capability));
     return option;
 }
@@ -43,15 +43,16 @@ var listTool = ToolOption("List the native themes of this tool instead of theme 
 var themeList = new Command("list", "List theme sets, or the native themes of one tool") { listTool };
 themeList.SetAction(r => Commands.ThemeList(workspace, r.GetValue(listTool)));
 
-var setName = new Argument<string>("set") { Description = "Theme set name" };
+// HelpName keeps the completion candidates out of the help text.
+var setName = new Argument<string>("set") { Description = "Theme set name", HelpName = "set" };
 setName.CompletionSources.Add(c => IfOpen(setName, c, () => workspace.Sets.All.Select(s => s.Name)));
 var setTool = ToolOption("Use the set for this tool only (an override)");
 var setDry = DryRunOption();
 var themeSet = new Command("set", "Choose the global theme set, or a theme set for one tool") { setName, setTool, setDry };
 themeSet.SetAction(r => Commands.ThemeSet(workspace, r.GetValue(setName)!, r.GetValue(setTool), r.GetValue(setDry)));
 
-var nativeTool = new Argument<string>("tool") { Description = "Tool id" };
-var nativeTheme = new Argument<string>("theme") { Description = "Theme name as the tool knows it" };
+var nativeTool = new Argument<string>("tool") { Description = "Tool id", HelpName = "tool" };
+var nativeTheme = new Argument<string>("theme") { Description = "Theme name as the tool knows it", HelpName = "theme" };
 nativeTool.CompletionSources.Add(c => IfOpen(nativeTool, c, () => InstalledTools(ToolCapabilities.Theme)));
 nativeTheme.CompletionSources.Add(context => IfOpen(nativeTheme, context, () =>
     // GetValue throws while a required argument is missing, so read the token instead.
@@ -64,7 +65,7 @@ var nativeDry = DryRunOption();
 var themeNative = new Command("native", "Give one tool a theme by its own name (an override)") { nativeTool, nativeTheme, nativeDry };
 themeNative.SetAction(r => Commands.ThemeNative(workspace, r.GetValue(nativeTool)!, r.GetValue(nativeTheme)!, r.GetValue(nativeDry)));
 
-var resetTool = new Argument<string?>("tool") { Description = "Tool id", Arity = ArgumentArity.ZeroOrOne };
+var resetTool = new Argument<string?>("tool") { Description = "Tool id", HelpName = "tool", Arity = ArgumentArity.ZeroOrOne };
 resetTool.CompletionSources.Add(c => IfOpen(resetTool, c, () => workspace.Store.Load().Overrides.Keys));
 var resetAll = Flag("--all", "Remove all theme overrides");
 var resetDry = DryRunOption();
@@ -77,7 +78,7 @@ var theme = new Command("theme", "Theme sets and per-tool themes") { themeList, 
 var fontList = new Command("list", "List installed font families");
 fontList.SetAction(_ => Commands.FontList(workspace));
 
-var fontFamily = new Argument<string>("family") { Description = "Font family name" };
+var fontFamily = new Argument<string>("family") { Description = "Font family name", HelpName = "family" };
 fontFamily.CompletionSources.Add(c => IfOpen(fontFamily, c, () => new FcListFontCatalog(workspace.Environment.Processes).ListFamilies()));
 var fontTool = ToolOption("Set the font of this terminal only (an override)", ToolCapabilities.Font);
 var fontDry = DryRunOption();

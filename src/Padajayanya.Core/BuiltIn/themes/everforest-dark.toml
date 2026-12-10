@@ -1,0 +1,11 @@
+name = "everforest-dark"
+variant = "dark"
+
+[tools]
+alacritty = "everforest_dark"
+ghostty   = "Everforest Dark Hard"
+helix     = "everforest_dark"
+mitos     = "everforest_dark"
+glow      = "dark"
+tmux      = "everforest-dark"
+claude    = "dark-ansi"

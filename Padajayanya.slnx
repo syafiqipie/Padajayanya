@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Padajayanya.Cli/Padajayanya.Cli.csproj" />
+    <Project Path="src/Padajayanya.Core/Padajayanya.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Padajayanya.Tests/Padajayanya.Tests.csproj" />
+  </Folder>
+</Solution>

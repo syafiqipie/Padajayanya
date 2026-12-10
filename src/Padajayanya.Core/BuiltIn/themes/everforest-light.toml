@@ -1,0 +1,11 @@
+name = "everforest-light"
+variant = "light"
+
+[tools]
+alacritty = "everforest_light"
+ghostty   = "Everforest Light Med"
+helix     = "everforest_light"
+mitos     = "everforest_light"
+glow      = "light"
+tmux      = "everforest-light"
+claude    = "light-ansi"

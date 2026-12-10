@@ -39,14 +39,14 @@ internal static class Completion
         // possible value and then offers nothing else. Flag positions do not
         // matter for completion, so the flags are left out of the parsed line.
         var flags = BooleanFlags(root);
-        var used = previousWords.Skip(1).ToHashSet(StringComparer.Ordinal);
-        var words = previousWords.Skip(1).Where(w => !flags.Contains(w)).Select(Quote).Append(Unquote(currentWord));
+        var used = previousWords.Skip(1).Where(flags.ContainsKey).Select(w => flags[w]).ToHashSet();
+        var words = previousWords.Skip(1).Where(w => !flags.ContainsKey(w)).Select(Quote).Append(Unquote(currentWord));
         var line = "pj " + string.Join(' ', words);
 
         foreach (var item in root.Parse(line).GetCompletions(line.Length))
         {
             // Skip the help aliases (-h, -?, /h, /?); --help is enough.
-            if (item.Label is "-h" or "-?" || item.Label.StartsWith('/') || (flags.Contains(item.Label) && used.Contains(item.Label)))
+            if (item.Label is "-h" or "-?" || item.Label.StartsWith('/') || (flags.TryGetValue(item.Label, out var flag) && used.Contains(flag)))
             {
                 continue;
             }
@@ -58,15 +58,24 @@ internal static class Completion
         return 0;
     }
 
-    private static HashSet<string> BooleanFlags(Command command)
+    /// <summary>Every name and alias of the boolean options in the command tree, mapped to its option.</summary>
+    private static Dictionary<string, Option> BooleanFlags(Command command)
     {
-        var flags = command.Options
-            .Where(o => o.ValueType == typeof(bool))
-            .SelectMany(o => o.Aliases.Append(o.Name))
-            .ToHashSet(StringComparer.Ordinal);
+        var flags = new Dictionary<string, Option>(StringComparer.Ordinal);
+        foreach (var option in command.Options.Where(o => o.ValueType == typeof(bool)))
+        {
+            foreach (var name in option.Aliases.Append(option.Name))
+            {
+                flags[name] = option;
+            }
+        }
+
         foreach (var subcommand in command.Subcommands)
         {
-            flags.UnionWith(BooleanFlags(subcommand));
+            foreach (var (name, option) in BooleanFlags(subcommand))
+            {
+                flags.TryAdd(name, option);
+            }
         }
 
         return flags;

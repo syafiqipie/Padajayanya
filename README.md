@@ -180,8 +180,15 @@ pj apply             # write the chosen values to all tools again
 | `pj init [--yes]`                      | One-time setup; asks for confirmation unless `--yes` |
 | `pj completions fish`                  | Print the fish completion script                     |
 
-All commands that write files accept `--dry-run`. `pj <command> --help`
-shows the options of a command.
+Commands that write files print nothing when they succeed, except notes
+that need action, such as a restart. Errors are always printed.
+
+- `--verbose` or `-v`: also print each change, the files written, the
+  backup folder and the reloads.
+- `--dry-run`: print each planned change, with the changed lines of each
+  file, and write nothing.
+
+`pj <command> --help` shows the options of a command.
 
 ## Your own theme sets
 

@@ -7,9 +7,9 @@ using Padajayanya.Core.Adapters;
 var workspace = Workspace.Load(ToolEnvironment.FromSystem());
 
 // A flag: the parser would otherwise offer "True" and "False" after it.
-Option<bool> Flag(string name, string description)
+Option<bool> Flag(string name, string description, params string[] aliases)
 {
-    var option = new Option<bool>(name) { Description = description };
+    var option = new Option<bool>(name, aliases) { Description = description };
     option.CompletionSources.Clear();
     return option;
 }
@@ -115,18 +115,27 @@ var root = new RootCommand("pj (Padajayanya): show and change the theme and font
     status, theme, mode, font, apply, init, completions,
 };
 
+var verbose = Flag("--verbose", "Print each change, the files written, backups and reloads", "-v");
+verbose.Recursive = true;
+root.Options.Add(verbose);
+
 // Called by the completion script: pj __complete <current word> <words before it...>
 if (args is [Completion.Command, var currentWord, .. var previousWords])
 {
     return Completion.PrintCandidates(root, currentWord, previousWords);
 }
 
-return root.Parse(args).Invoke();
+var parsed = root.Parse(args);
+Commands.Verbose = parsed.GetValue(verbose);
+return parsed.Invoke();
 
 namespace Padajayanya.Cli
 {
     internal static class Commands
     {
+        /// <summary>Set by --verbose: print the plan and the result of commands that write files.</summary>
+        public static bool Verbose { get; set; }
+
         public static int Status(Workspace ws, bool all)
         {
             var state = ws.Store.Load();
@@ -358,9 +367,19 @@ namespace Padajayanya.Cli
                 return 0;
             }
 
-            Output.Plans(plans, ws.Environment, showDiff: true);
+            // The plan is shown before asking for confirmation; with --yes it is a log.
+            var showPlan = dryRun || !yes || Verbose;
+            if (showPlan)
+            {
+                Output.Plans(plans, ws.Environment, showDiff: true);
+            }
+            else
+            {
+                Output.Problems(plans);
+            }
+
             var initialState = ws.StateFromCurrent();
-            if (createState)
+            if (createState && showPlan)
             {
                 Console.WriteLine($"pj:\n  create {ws.Environment.ContractHome(ws.Store.FilePath)} with font {initialState.Font ?? "-"}");
             }
@@ -381,17 +400,28 @@ namespace Padajayanya.Cli
             if (result.Success && createState)
             {
                 ws.Store.Save(initialState);
-                Console.WriteLine($"wrote {ws.Environment.ContractHome(ws.Store.FilePath)}");
+                if (Verbose)
+                {
+                    Console.WriteLine($"wrote {ws.Environment.ContractHome(ws.Store.FilePath)}");
+                }
             }
 
-            var code = Output.Result(result, [], ws.Environment);
+            var code = Output.Result(result, [], ws.Environment, Verbose);
             return plans.Any(p => p.IsBlocked) ? 1 : code;
         }
 
         private static int Commit(Workspace ws, PjState state, bool dryRun)
         {
             var plans = ws.PlanApply(state);
-            Output.Plans(plans, ws.Environment, showDiff: dryRun);
+            if (dryRun || Verbose)
+            {
+                Output.Plans(plans, ws.Environment, showDiff: dryRun);
+            }
+            else
+            {
+                Output.Problems(plans);
+            }
+
             if (dryRun)
             {
                 Console.WriteLine("\nDry run: nothing was written.");
@@ -405,7 +435,7 @@ namespace Padajayanya.Cli
                 ws.Store.Save(state);
             }
 
-            var code = Output.Result(result, ws.Reload(result.AppliedPlans), ws.Environment);
+            var code = Output.Result(result, ws.Reload(result.AppliedPlans), ws.Environment, Verbose);
             return plans.Any(p => p.IsBlocked) ? 1 : code;
         }
 

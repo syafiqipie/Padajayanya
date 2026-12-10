@@ -62,8 +62,36 @@ internal static class Output
         }
     }
 
-    public static int Result(ApplyResult result, IReadOnlyList<(string Tool, string Note)> reloads, ToolEnvironment env)
+    /// <summary>Without --verbose: only the errors and notes of the plans, one line each.</summary>
+    public static void Problems(IReadOnlyList<ChangePlan> plans)
     {
+        foreach (var plan in plans)
+        {
+            foreach (var error in plan.Errors)
+            {
+                Console.Error.WriteLine($"error: {plan.ToolId}: {error}");
+            }
+
+            foreach (var note in plan.Notes)
+            {
+                Console.WriteLine($"note: {plan.ToolId}: {note}");
+            }
+        }
+    }
+
+    /// <summary>Prints errors, and with <paramref name="verbose"/> also what was written and reloaded. Returns the exit code.</summary>
+    public static int Result(ApplyResult result, IReadOnlyList<(string Tool, string Note)> reloads, ToolEnvironment env, bool verbose)
+    {
+        foreach (var error in result.Errors)
+        {
+            Console.Error.WriteLine($"error: {error}");
+        }
+
+        if (!verbose)
+        {
+            return result.Success ? 0 : 1;
+        }
+
         foreach (var path in result.Written)
         {
             Console.WriteLine($"wrote {env.ContractHome(path)}");
@@ -82,11 +110,6 @@ internal static class Output
         foreach (var (tool, note) in reloads)
         {
             Console.WriteLine($"{tool}: {note}");
-        }
-
-        foreach (var error in result.Errors)
-        {
-            Console.Error.WriteLine($"error: {error}");
         }
 
         return result.Success ? 0 : 1;

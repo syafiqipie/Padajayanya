@@ -327,6 +327,10 @@ installed tool ids, the native themes of the tool given earlier on the
 line, override names, and installed font families. Other shells can use
 the same hidden command later.
 
+Commands that write files print only errors and notes by default. The
+global option `--verbose` (`-v`) also prints the plan, the files
+written, the backup directory and the reload results.
+
 Every command that writes files accepts `--dry-run`, which prints each
 planned change with the changed lines of each file. `pj init` always
 prints the changed lines and asks for confirmation; `--yes` skips the

@@ -4,7 +4,7 @@ pair = "everforest-light"
 
 [tools]
 alacritty = "everforest_dark"
-ghostty   = "Everforest Dark Hard"
+ghostty   = "pj Everforest Dark"
 helix     = "everforest_dark"
 mitos     = "everforest_dark"
 glow      = "dark"

@@ -7,6 +7,8 @@ namespace Padajayanya.Core.Adapters;
 /// Ghostty: the main config ends with <c>config-file = padajayanya</c>; the
 /// owned file holds <c>theme</c> and <c>font-family</c>. Ghostty loads
 /// included files after the file that names them, so the last include wins.
+/// Themes shipped with pj (<c>BuiltIn/ghostty/</c>) are written to the
+/// user theme directory when a plan uses them.
 /// </summary>
 public sealed partial class GhosttyAdapter(ToolEnvironment env) : ToolAdapterBase(env)
 {
@@ -39,6 +41,12 @@ public sealed partial class GhosttyAdapter(ToolEnvironment env) : ToolAdapterBas
 
     private string OwnedPath => Path.Combine(ConfigDirectory, OwnedFileName);
 
+    private string ThemesDirectory => Path.Combine(ConfigDirectory, "themes");
+
+    /// <summary>Ghostty themes shipped with pj, by theme name.</summary>
+    private static readonly Lazy<IReadOnlyDictionary<string, string>> BuiltInThemes = new(() =>
+        BuiltInResources.List("ghostty").ToDictionary(r => r.Name, r => r.Content, StringComparer.Ordinal));
+
     public override bool IsInitialized() =>
         ReadText(MainPath) is { } main
         && ParseLines(main).Any(e => e.Key == "config-file" && IncludeName(e.Value) == OwnedFileName)
@@ -63,9 +71,11 @@ public sealed partial class GhosttyAdapter(ToolEnvironment env) : ToolAdapterBas
         themes = result is { Ok: true }
             ? result.StdOut.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Select(l => SourceSuffix().Replace(l, ""))
+                .Concat(BuiltInThemes.Value.Keys)
                 .Distinct(StringComparer.Ordinal)
+                .Order(StringComparer.OrdinalIgnoreCase)
                 .ToList()
-            : [];
+            : [.. BuiltInThemes.Value.Keys];
         return themes;
     }
 
@@ -101,6 +111,14 @@ public sealed partial class GhosttyAdapter(ToolEnvironment env) : ToolAdapterBas
         var owned = new EffectiveValues();
         Load(OwnedPath, owned, MaxIncludeDepth);
         var plan = new ChangePlan(Id);
+        if (desired.Theme is not null && BuiltInThemes.Value.TryGetValue(desired.Theme, out var themeContent))
+        {
+            plan.WriteFile(
+                Path.Combine(ThemesDirectory, desired.Theme),
+                OwnedFile.Header(desired.Theme) + themeContent,
+                $"install the pj theme '{desired.Theme}'");
+        }
+
         plan.WriteFile(
             OwnedPath,
             OwnedContent(desired.Theme ?? owned.Theme, desired.Font ?? owned.Fonts.FirstOrDefault()),

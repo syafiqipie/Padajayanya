@@ -100,7 +100,30 @@ public class AdapterTests
     {
         using var home = new TempHome("ghostty");
         home.Processes.Handler = (_, _) => new ProcessResult(0, "Everforest Dark Hard (resources)\nMine (user)\n", "");
-        Assert.Equal(["Everforest Dark Hard", "Mine"], new GhosttyAdapter(home.Env).ListNativeThemes());
+        Assert.Equal(
+            ["Everforest Dark Hard", "Mine", "pj Everforest Dark", "pj Everforest Light"],
+            new GhosttyAdapter(home.Env).ListNativeThemes());
+    }
+
+    [Fact]
+    public void Ghostty_Plan_InstallsBuiltInThemeOnlyWhenUsed()
+    {
+        using var home = new TempHome("ghostty");
+        home.WriteConfig("ghostty/config", "theme = Nord\n");
+        var adapter = new GhosttyAdapter(home.Env);
+        ApplyOrFail(home, adapter.PlanInit());
+
+        var nord = adapter.Plan(new ToolSettings("Nord", null));
+        Assert.DoesNotContain(nord.Actions.OfType<WriteFileAction>(), w => w.Path.Contains("/themes/"));
+
+        ApplyOrFail(home, adapter.Plan(new ToolSettings("pj Everforest Dark", null)));
+        var theme = home.ReadConfig("ghostty/themes/pj Everforest Dark");
+        Assert.StartsWith(OwnedFile.Header("pj Everforest Dark"), theme);
+        Assert.Contains("background = #2d353b", theme);
+        Assert.Equal("pj Everforest Dark", adapter.ReadCurrent().Theme);
+
+        // Applying the same theme again writes nothing.
+        Assert.False(adapter.Plan(new ToolSettings("pj Everforest Dark", null)).HasChanges);
     }
 
     [Fact]

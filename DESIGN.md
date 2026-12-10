@@ -70,7 +70,17 @@ The owned file holds `theme = ...` and `font-family = ...`. Ghostty loads
 included files in order after the file that names them, so the owned file
 takes precedence. Ghostty theme names differ from the other tools (for
 example `Everforest Light Med`), so theme sets have a separate `ghostty`
-entry. Native themes come from `ghostty +list-themes --plain`.
+entry. Native themes come from `ghostty +list-themes --plain`, plus the
+themes that ship with pj.
+
+Ghostty's own Everforest themes do not match Everforest: `Everforest
+Light Med` uses the dark variant's colors 1 to 6, and `Everforest Dark
+Hard` uses the light variant's bright colors. pj therefore ships
+`pj Everforest Light` and `pj Everforest Dark` in `BuiltIn/ghostty/`,
+with the colors of the alacritty-theme files `everforest_light` and
+`everforest_dark`. When a plan uses one of them, pj writes it as an owned
+file to `~/.config/ghostty/themes/<name>`. Ghostty's own themes stay
+available as native themes.
 
 **helix, mitos.** Helix has no include mechanism. The adapter edits the
 top-level `theme` key in place: it finds the exact position of the value

@@ -65,7 +65,7 @@ public class StateAndResolutionTests
         using var home = new TempHome();
         var catalog = ThemeSetCatalog.Load(home.Env);
         Assert.True(catalog.TryGet("everforest-light", out var set));
-        Assert.Equal("Everforest Light Med", set.Tools["ghostty"]);
+        Assert.Equal("pj Everforest Light", set.Tools["ghostty"]);
     }
 
     [Fact]

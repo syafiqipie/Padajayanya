@@ -277,7 +277,14 @@ ayu, nightfox, carbonfox, monokai-pro, sonokai). The script:
 A family is included only when Alacritty, Ghostty, Helix and mitos all
 have a theme for it. glow uses `dracula` or `tokyo-night` where they
 match, else `light` or `dark`. Claude Code uses `light-ansi` or
-`dark-ansi`. No built-in set covers fish or lsd before phase 3.
+`dark-ansi`. fish uses a generated theme `pj-<set>` in every set. No
+built-in set covers lsd before phase 3.
+
+Generated fish themes keep text readable: the text color is the most
+readable of the foreground, black and white when the foreground has a
+contrast below 4.5:1 (as in `nord_light`); secondary text
+(autosuggestions, descriptions, comments) reaches 4.5:1; accent colors
+are moved towards the text color only when below 3:1.
 
 ### 5.2 State
 
@@ -409,10 +416,11 @@ Each owned file is created with the value that is currently in effect, so
    - 1c. GUI.
 2. Style (`fancy` / `plain`), section 3.2.
 3. Custom fish and lsd themes, so that theme sets cover them:
-   - fish: theme files written to `~/.config/fish/themes/`, which
+   - fish: done 2026-12-12. Every set has a generated theme `pj-<set>`,
+     written to `~/.config/fish/themes/` when used, which
      `fish_config theme choose` reads like built-in themes.
-   - lsd: theme files added to the lsd theme library.
-   - Built-in theme sets get `fish` and `lsd` entries.
+   - lsd: theme files added to the lsd theme library, and `lsd` entries
+     in the built-in theme sets.
 4. macOS paths and testing.
 5. Later, and possibly never: connect `pj mode` to the system light/dark
    setting.
@@ -444,5 +452,6 @@ Each owned file is created with the value that is currently in effect, so
 - tmux and lsd themes come from a theme library in phase 1. Palette
   generation is deferred.
 - Claude Code is managed in phase 1 (theme only), added 2026-12-10.
-- Until phase 3, the built-in theme sets have no `fish` or `lsd` entry.
-  These tools are themed only with `pj theme native`.
+- fish themes were brought forward from phase 3 on 2026-12-12: the fish
+  theme frozen by `fish_config` (Catppuccin Latte) was unreadable in dark
+  mode. Until lsd is done, the built-in theme sets have no `lsd` entry.

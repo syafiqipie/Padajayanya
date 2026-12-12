@@ -181,6 +181,25 @@ public class AdapterTests
     }
 
     [Fact]
+    public void Fish_Plan_InstallsBuiltInThemeBeforeSettingTheVariable()
+    {
+        using var home = new TempHome("fish");
+        var adapter = new FishAdapter(home.Env);
+        ApplyOrFail(home, adapter.PlanInit());
+        Assert.Contains("pj-everforest-dark", adapter.ListNativeThemes());
+
+        var plan = adapter.Plan(new ToolSettings("pj-everforest-dark", null));
+
+        Assert.Collection(
+            plan.Actions,
+            first => Assert.EndsWith("fish/themes/pj-everforest-dark.theme", Assert.IsType<WriteFileAction>(first).Path),
+            second => Assert.IsType<RunCommandAction>(second));
+        var content = Assert.IsType<WriteFileAction>(plan.Actions[0]).NewContent;
+        Assert.StartsWith(OwnedFile.Header("pj-everforest-dark"), content);
+        Assert.Contains("fish_pager_color_completion d3c6aa", content);
+    }
+
+    [Fact]
     public void Lsd_Init_SavesCurrentColorsAsLibraryTheme()
     {
         using var home = new TempHome("lsd");

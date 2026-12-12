@@ -16,7 +16,11 @@ For each entry in SETS, this script:
 Usage: tools/make-theme-sets.py   (run from the repository root; needs pj on PATH)
 
 The everforest sets are maintained by hand and are not listed in SETS;
-their btop and musikcube themes are generated from EXTRA_THEMES.
+their btop, musikcube and fish themes are generated from EXTRA_THEMES.
+Every set gets a generated fish theme, pj-<name>, in BuiltIn/fish/.
+In fish themes, secondary text is made to reach a contrast of 4.5:1 and
+accent text 3:1 against the background, by moving the color towards the
+foreground; the script warns when that is not possible.
 fish and lsd are not covered (DESIGN.md, section 11, phase 3).
 """
 
@@ -113,10 +117,10 @@ MUSIKCUBE_BUNDLED = {
 }
 
 # Hand-maintained sets that still need generated btop or musikcube themes:
-# name: (alacritty theme, generate btop, generate musikcube)
+# name: (alacritty theme, generate btop, generate musikcube, generate fish)
 EXTRA_THEMES = {
-    "everforest-light": ("everforest_light", False, True),
-    "everforest-dark": ("everforest_dark", False, True),
+    "everforest-light": ("everforest_light", False, True, True),
+    "everforest-dark": ("everforest_dark", False, True, True),
 }
 
 TOOLS = ["alacritty", "ghostty", "helix", "mitos", "glow"]
@@ -141,6 +145,11 @@ def palette(alacritty):
     result = {"bg": fix(colors["primary"]["background"]), "fg": fix(colors["primary"]["foreground"])}
     for name in ["red", "green", "yellow", "blue", "magenta", "cyan"]:
         result[name] = fix(colors["normal"][name])
+    # Some themes (nord_light) have a foreground with low contrast; use the
+    # most readable of foreground, black and white as the text color then.
+    if contrast(result["fg"], result["bg"]) < 4.5:
+        candidates = [result["fg"], fix(colors["normal"]["black"]), fix(colors["normal"]["white"])]
+        result["fg"] = max(candidates, key=lambda c: contrast(c, result["bg"]))
     result["surface1"] = mix(result["bg"], result["fg"], 0.12)
     result["surface2"] = mix(result["bg"], result["fg"], 0.25)
     result["muted"] = mix(result["bg"], result["fg"], 0.50)
@@ -177,6 +186,80 @@ def btop_theme(name, alacritty):
     lines += [f'theme[{key}]="{p[role]}"' for key, role in keys.items()]
     for prefix, (start, middle, end) in gradients.items():
         lines += [f'theme[{prefix}_start]="{p[start]}"', f'theme[{prefix}_mid]="{p[middle]}"', f'theme[{prefix}_end]="{p[end]}"']
+    return "\n".join(lines) + "\n"
+
+
+def luminance(color):
+    channels = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    linear = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+
+def contrast(a, b):
+    high, low = sorted([luminance(a), luminance(b)], reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+SUBTLE_CONTRAST = 4.5
+ACCENT_CONTRAST = 3.0
+
+
+def readable(color, bg, fg, minimum):
+    """The color, moved towards the foreground in small steps until its contrast reaches minimum."""
+    for step in range(0, 21):
+        candidate = mix(color, fg, step / 20)
+        if contrast(candidate, bg) >= minimum:
+            return candidate
+    return fg
+
+
+def fish_theme(name, alacritty):
+    p = palette(alacritty)
+    bg, fg = p["bg"], p["fg"]
+    accent = {role: readable(p[role], bg, fg, ACCENT_CONTRAST) for role in ["red", "green", "yellow", "blue", "magenta", "cyan"]}
+    # Secondary text (autosuggestions, descriptions, comments): between the
+    # background and the foreground, but readable.
+    subtle = readable(mix(bg, fg, 0.55), bg, fg, SUBTLE_CONTRAST)
+    p = {**p, **accent}
+    variables = {
+        "fish_color_normal": p["fg"],
+        "fish_color_command": p["blue"],
+        "fish_color_keyword": p["magenta"],
+        "fish_color_quote": p["green"],
+        "fish_color_redirection": p["magenta"],
+        "fish_color_end": p["yellow"],
+        "fish_color_error": p["red"],
+        "fish_color_param": p["fg"],
+        "fish_color_option": p["cyan"],
+        "fish_color_comment": subtle + " --italics",
+        "fish_color_selection": "--background=" + p["surface2"],
+        "fish_color_search_match": "--background=" + p["surface2"],
+        "fish_color_operator": p["magenta"],
+        "fish_color_escape": p["cyan"],
+        "fish_color_autosuggestion": subtle,
+        "fish_color_cancel": p["red"],
+        "fish_color_cwd": p["green"],
+        "fish_color_cwd_root": p["red"],
+        "fish_color_user": p["cyan"],
+        "fish_color_host": p["blue"],
+        "fish_color_host_remote": p["yellow"],
+        "fish_color_status": p["red"],
+        "fish_color_valid_path": "--underline",
+        "fish_color_history_current": "--bold",
+        "fish_pager_color_progress": subtle,
+        "fish_pager_color_prefix": p["blue"] + " --bold",
+        "fish_pager_color_completion": p["fg"],
+        "fish_pager_color_description": subtle,
+        "fish_pager_color_selected_background": "--background=" + p["surface2"],
+    }
+    for variable, value in variables.items():
+        color = value.split()[0]
+        minimum = SUBTLE_CONTRAST if color == subtle else ACCENT_CONTRAST
+        if color.startswith("#") and contrast(color, bg) < minimum:
+            print(f"warning: pj-{name}: {variable} {color} has contrast {contrast(color, bg):.1f}:1", file=sys.stderr)
+
+    lines = [f"# {name}: generated by tools/make-theme-sets.py from the alacritty theme {alacritty}"]
+    lines += [f"{variable} {value.replace('#', '')}" for variable, value in variables.items()]
     return "\n".join(lines) + "\n"
 
 
@@ -245,18 +328,20 @@ def main():
     if missing:
         sys.exit("\n".join(missing))
 
-    for kind in ["btop", "musikcube"]:
+    for kind in ["btop", "musikcube", "fish"]:
         for old in (OUT / kind).glob("pj-*"):
             old.unlink()
 
-    def write_generated(name, alacritty, btop, musikcube):
+    def write_generated(name, alacritty, btop, musikcube, fish=True):
+        if fish:
+            (OUT / "fish" / f"pj-{name}.theme").write_text(fish_theme(name, alacritty))
         if btop:
             (OUT / "btop" / f"pj-{name}.theme").write_text(btop_theme(name, alacritty))
         if musikcube:
             (OUT / "musikcube" / f"pj-{name}.json").write_text(musikcube_theme(name, alacritty))
 
-    for name, (alacritty, btop, musikcube) in EXTRA_THEMES.items():
-        write_generated(name, alacritty, btop, musikcube)
+    for name, (alacritty, btop, musikcube, fish) in EXTRA_THEMES.items():
+        write_generated(name, alacritty, btop, musikcube, fish)
 
     for name, (variant, alacritty, ghostty, helix, mitos, glow) in SETS.items():
         btop = BTOP_BUNDLED.get(name, f"pj-{name}")
@@ -276,6 +361,7 @@ def main():
             f'tmux      = "{name}"\n'
             f'btop      = "{btop}"\n'
             f'musikcube = "{musikcube}"\n'
+            f'fish      = "pj-{name}"\n'
             f'claude    = "{variant}-ansi"\n'
         )
         (OUT / "tmux" / f"{name}.conf").write_text(tmux_conf(name, alacritty))

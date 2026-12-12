@@ -47,8 +47,9 @@ change therefore needs musikcube to be closed; `pj` reports an error
 while it runs. Later changes only write a theme file and work at any
 time.
 
-The built-in theme sets do not cover fish and lsd yet. Use
-`pj theme native fish <theme>` to set the fish theme.
+The built-in theme sets do not cover lsd yet. For fish, `pj` ships a
+generated theme per set, `pj-<set>`, with readable autosuggestions and
+completion descriptions in both light and dark mode.
 
 ## Install
 
@@ -251,8 +252,9 @@ writes nothing to that file.
 - Claude Code: the first change sets `"theme": "custom:padajayanya"` in
   `~/.claude/settings.json`. Running sessions may need a restart once.
 - zellij: supported but not tested.
-- btop and musikcube: for families without a bundled theme, `pj` ships
-  generated themes named `pj-<set>`, derived from the Alacritty colors.
+- btop, musikcube and fish: for families without a bundled theme, `pj`
+  ships generated themes named `pj-<set>`, derived from the Alacritty
+  colors. fish always uses the generated theme.
 - macOS: the paths are prepared but not tested. Font listing uses
   `fc-list`.
 

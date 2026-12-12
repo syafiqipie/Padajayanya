@@ -7,8 +7,8 @@
       "palette": 255
     },
     "foreground": {
-      "hex": "#81a1c1",
-      "palette": 109
+      "hex": "#4c566a",
+      "palette": 240
     },
     "frame_focused": {
       "hex": "#bf616a",
@@ -27,12 +27,12 @@
       "palette": 144
     },
     "text_disabled": {
-      "hex": "#b6c8da",
-      "palette": 152
+      "hex": "#9ca2af",
+      "palette": 248
     },
     "text_hidden": {
-      "hex": "#dfe6ee",
-      "palette": 254
+      "hex": "#d9dde3",
+      "palette": 253
     },
     "text_warning": {
       "hex": "#d08770",
@@ -43,12 +43,12 @@
       "palette": 131
     },
     "overlay_background": {
-      "hex": "#d1dce7",
-      "palette": 253
+      "hex": "#c4c9d2",
+      "palette": 251
     },
     "overlay_foreground": {
-      "hex": "#81a1c1",
-      "palette": 109
+      "hex": "#4c566a",
+      "palette": 240
     },
     "overlay_border": {
       "hex": "#81a1c1",
@@ -63,12 +63,12 @@
       "palette": 131
     },
     "shortcuts_background": {
-      "hex": "#d1dce7",
-      "palette": 253
+      "hex": "#c4c9d2",
+      "palette": 251
     },
     "shortcuts_foreground": {
-      "hex": "#81a1c1",
-      "palette": 109
+      "hex": "#4c566a",
+      "palette": 240
     },
     "shortcuts_background_focused": {
       "hex": "#bf616a",
@@ -79,8 +79,8 @@
       "palette": 255
     },
     "button_background_normal": {
-      "hex": "#81a1c1",
-      "palette": 109
+      "hex": "#4c566a",
+      "palette": 240
     },
     "button_foreground_normal": {
       "hex": "#eceff4",
@@ -99,8 +99,8 @@
       "palette": 255
     },
     "header_foreground": {
-      "hex": "#b6c8da",
-      "palette": 152
+      "hex": "#9ca2af",
+      "palette": 248
     },
     "footer_background": {
       "hex": "#b48ead",
@@ -119,8 +119,8 @@
       "palette": 255
     },
     "list_header_background": {
-      "hex": "#dfe6ee",
-      "palette": 254
+      "hex": "#d9dde3",
+      "palette": 253
     },
     "list_header_foreground": {
       "hex": "#d08770",

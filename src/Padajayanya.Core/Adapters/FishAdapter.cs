@@ -6,17 +6,24 @@ namespace Padajayanya.Core.Adapters;
 /// fish: the theme name is stored in the universal variable
 /// <c>padajayanya_fish_theme</c>. The owned file in <c>conf.d</c> applies it
 /// at shell start and whenever the variable changes, in every running shell.
+/// Themes shipped with pj (<c>BuiltIn/fish/</c>) are written to
+/// <c>~/.config/fish/themes/</c>, where <c>fish_config</c> finds them, when a
+/// plan uses them.
 /// </summary>
 public sealed class FishAdapter(ToolEnvironment env) : ToolAdapterBase(env)
 {
     public const string Variable = "padajayanya_fish_theme";
     private IReadOnlyList<string>? themes;
 
+    private static readonly Lazy<IReadOnlyDictionary<string, string>> BuiltInThemes = new(() =>
+        BuiltInResources.List("fish").ToDictionary(r => Path.GetFileNameWithoutExtension(r.Name), r => r.Content, StringComparer.Ordinal));
+
     public override string Id => "fish";
     public override ToolCapabilities Capabilities => ToolCapabilities.Theme;
     protected override string ExecutableName => "fish";
     protected override string ConfigDirectory => Path.Combine(Env.ConfigHome, "fish");
     private string OwnedPath => Path.Combine(ConfigDirectory, "conf.d", "padajayanya.fish");
+    private string ThemesDirectory => Path.Combine(ConfigDirectory, "themes");
 
     // conf.d files load in alphabetical order, so this file runs after
     // fish_frozen_theme.fish and its colors take effect.
@@ -52,9 +59,10 @@ public sealed class FishAdapter(ToolEnvironment env) : ToolAdapterBase(env)
         }
 
         var result = RunFish("fish_config theme list");
-        themes = result is { Ok: true }
+        var listed = result is { Ok: true }
             ? result.StdOut.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             : [];
+        themes = listed.Concat(BuiltInThemes.Value.Keys).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
         return themes;
     }
 
@@ -73,6 +81,16 @@ public sealed class FishAdapter(ToolEnvironment env) : ToolAdapterBase(env)
         }
 
         var plan = new ChangePlan(Id);
+
+        // Written before the variable changes, so running shells find the file.
+        if (desired.Theme is not null && BuiltInThemes.Value.TryGetValue(desired.Theme, out var content))
+        {
+            plan.WriteFile(
+                Path.Combine(ThemesDirectory, desired.Theme + ".theme"),
+                OwnedFile.Header(desired.Theme) + content,
+                $"install the pj theme '{desired.Theme}'");
+        }
+
         if (desired.Theme is not null && desired.Theme != ReadCurrent().Theme)
         {
             // The theme is passed as $argv[1], not inserted into the script text.

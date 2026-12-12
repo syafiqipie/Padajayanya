@@ -83,6 +83,7 @@ public class StateAndResolutionTests
             Assert.Equal(set.Variant + "-ansi", set.Tools["claude"]);
             Assert.True(set.Tools.ContainsKey("btop"), set.Name);
             Assert.True(set.Tools.ContainsKey("musikcube"), set.Name);
+            Assert.True(set.Tools.ContainsKey("fish"), set.Name);
         }
     }
 

@@ -81,6 +81,8 @@ public class StateAndResolutionTests
             Assert.Contains(set.Variant, new[] { "light", "dark" });
             Assert.Contains(set.Tools["tmux"], tmuxThemes);
             Assert.Equal(set.Variant + "-ansi", set.Tools["claude"]);
+            Assert.True(set.Tools.ContainsKey("btop"), set.Name);
+            Assert.True(set.Tools.ContainsKey("musikcube"), set.Name);
         }
     }
 

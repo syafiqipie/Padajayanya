@@ -1,0 +1,162 @@
+{
+  "name": "pj-nord-light",
+  "schemaVersion": 1,
+  "colors": {
+    "background": {
+      "hex": "#eceff4",
+      "palette": 255
+    },
+    "foreground": {
+      "hex": "#81a1c1",
+      "palette": 109
+    },
+    "frame_focused": {
+      "hex": "#bf616a",
+      "palette": 131
+    },
+    "frame_important": {
+      "hex": "#81a1c1",
+      "palette": 109
+    },
+    "text_focused": {
+      "hex": "#bf616a",
+      "palette": 131
+    },
+    "text_active": {
+      "hex": "#a3be8c",
+      "palette": 144
+    },
+    "text_disabled": {
+      "hex": "#b6c8da",
+      "palette": 152
+    },
+    "text_hidden": {
+      "hex": "#dfe6ee",
+      "palette": 254
+    },
+    "text_warning": {
+      "hex": "#d08770",
+      "palette": 173
+    },
+    "text_error": {
+      "hex": "#bf616a",
+      "palette": 131
+    },
+    "overlay_background": {
+      "hex": "#d1dce7",
+      "palette": 253
+    },
+    "overlay_foreground": {
+      "hex": "#81a1c1",
+      "palette": 109
+    },
+    "overlay_border": {
+      "hex": "#81a1c1",
+      "palette": 109
+    },
+    "overlay_focused_border": {
+      "hex": "#bf616a",
+      "palette": 131
+    },
+    "overlay_focused_text": {
+      "hex": "#bf616a",
+      "palette": 131
+    },
+    "shortcuts_background": {
+      "hex": "#d1dce7",
+      "palette": 253
+    },
+    "shortcuts_foreground": {
+      "hex": "#81a1c1",
+      "palette": 109
+    },
+    "shortcuts_background_focused": {
+      "hex": "#bf616a",
+      "palette": 131
+    },
+    "shortcuts_foreground_focused": {
+      "hex": "#eceff4",
+      "palette": 255
+    },
+    "button_background_normal": {
+      "hex": "#81a1c1",
+      "palette": 109
+    },
+    "button_foreground_normal": {
+      "hex": "#eceff4",
+      "palette": 255
+    },
+    "button_background_active": {
+      "hex": "#a3be8c",
+      "palette": 144
+    },
+    "button_foreground_active": {
+      "hex": "#eceff4",
+      "palette": 255
+    },
+    "header_background": {
+      "hex": "#eceff4",
+      "palette": 255
+    },
+    "header_foreground": {
+      "hex": "#b6c8da",
+      "palette": 152
+    },
+    "footer_background": {
+      "hex": "#b48ead",
+      "palette": 139
+    },
+    "footer_foreground": {
+      "hex": "#eceff4",
+      "palette": 255
+    },
+    "banner_background": {
+      "hex": "#81a1c1",
+      "palette": 109
+    },
+    "banner_foreground": {
+      "hex": "#eceff4",
+      "palette": 255
+    },
+    "list_header_background": {
+      "hex": "#dfe6ee",
+      "palette": 254
+    },
+    "list_header_foreground": {
+      "hex": "#d08770",
+      "palette": 173
+    },
+    "list_header_highlighted_background": {
+      "hex": "#d08770",
+      "palette": 173
+    },
+    "list_header_highlighted_foreground": {
+      "hex": "#eceff4",
+      "palette": 255
+    },
+    "list_item_highlighted_background": {
+      "hex": "#a3be8c",
+      "palette": 144
+    },
+    "list_item_highlighted_foreground": {
+      "hex": "#eceff4",
+      "palette": 255
+    },
+    "list_item_active_background": {
+      "hex": "#81a1c1",
+      "palette": 109
+    },
+    "list_item_active_foreground": {
+      "hex": "#eceff4",
+      "palette": 255
+    },
+    "list_item_active_highlighted_background": {
+      "hex": "#88c0d0",
+      "palette": 110
+    },
+    "list_item_active_highlighted_foreground": {
+      "hex": "#eceff4",
+      "palette": 255
+    }
+  }
+}

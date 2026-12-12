@@ -14,6 +14,8 @@ public static class AdapterRegistry
         new LsdAdapter(env),
         new TmuxAdapter(env),
         new ZellijAdapter(env),
+        new BtopAdapter(env),
+        new MusikcubeAdapter(env),
         new ClaudeAdapter(env),
     ];
 }

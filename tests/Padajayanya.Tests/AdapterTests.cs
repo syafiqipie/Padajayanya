@@ -346,4 +346,76 @@ public class AdapterTests
         using var home = ClaudeHome("{ not json");
         Assert.True(new ClaudeAdapter(home.Env).Plan(new ToolSettings("dark", null)).IsBlocked);
     }
+
+    [Fact]
+    public void Btop_Plan_ReplacesThemeLine_AndInstallsBuiltInTheme()
+    {
+        using var home = new TempHome("btop");
+        home.WriteConfig("btop/btop.conf", "#* comment\ncolor_theme = \"Default\"\ntheme_background = true\n");
+        var adapter = new BtopAdapter(home.Env);
+        Assert.Equal("Default", adapter.ReadCurrent().Theme);
+        Assert.Contains("pj-catppuccin-mocha", adapter.ListNativeThemes());
+
+        ApplyOrFail(home, adapter.Plan(new ToolSettings("pj-catppuccin-mocha", null)));
+
+        Assert.Equal("#* comment\ncolor_theme = \"pj-catppuccin-mocha\"\ntheme_background = true\n", home.ReadConfig("btop/btop.conf"));
+        Assert.StartsWith(OwnedFile.Header("pj-catppuccin-mocha"), home.ReadConfig("btop/themes/pj-catppuccin-mocha.theme"));
+        Assert.Equal("pj-catppuccin-mocha", adapter.ReadCurrent().Theme);
+    }
+
+    [Theory]
+    [InlineData("btop version: \u001b[1m1.4.7\u001b[0m", true)]
+    [InlineData("btop version: 1.2.13", false)]
+    public void Btop_Reload_SignalsOnlyVersionsThatReload(string versionOutput, bool signals)
+    {
+        using var home = new TempHome("btop");
+        home.Processes.Handler = (file, args) =>
+            args is ["--version"] ? new ProcessResult(0, versionOutput, "") : new ProcessResult(0, "", "");
+
+        var note = new BtopAdapter(home.Env).Reload();
+
+        Assert.Equal(signals, home.Processes.Calls.Any(c => c.File == "pkill" && c.Args.Contains("-USR2")));
+        Assert.Equal(!signals, note == "restart btop to see the new theme");
+    }
+
+    private static TempHome MusikcubeHome(bool running)
+    {
+        var home = new TempHome("musikcube");
+        home.Processes.Handler = (file, _) => new ProcessResult(file == "pgrep" && !running ? 1 : 0, "", "");
+        home.WriteConfig("musikcube/settings.json", "{\n  \"ColorTheme\": \"mine\",\n  \"Other\": 1\n}");
+        home.WriteConfig("musikcube/themes/mine.json", "{\"name\": \"mine\", \"schemaVersion\": 1, \"colors\": {\"background\": {\"hex\": \"#000000\", \"palette\": 16}}}");
+        return home;
+    }
+
+    [Fact]
+    public void Musikcube_Plan_SelectsOwnedThemeOnce_ThenWritesOnlyTheThemeFile()
+    {
+        using var home = MusikcubeHome(running: false);
+        var adapter = new MusikcubeAdapter(home.Env);
+        Assert.Equal("mine", adapter.ReadCurrent().Theme);
+        Assert.Contains("pj-everforest-dark", adapter.ListNativeThemes());
+
+        ApplyOrFail(home, adapter.Plan(new ToolSettings("mine", null)));
+        Assert.Equal("{\n  \"ColorTheme\": \"padajayanya\",\n  \"Other\": 1\n}", home.ReadConfig("musikcube/settings.json"));
+        Assert.Equal("mine", adapter.ReadCurrent().Theme);
+
+        var next = adapter.Plan(new ToolSettings("pj-everforest-dark", null));
+        var write = Assert.IsType<WriteFileAction>(Assert.Single(next.Actions));
+        Assert.EndsWith("themes/padajayanya.json", write.Path);
+        ApplyOrFail(home, next);
+
+        var owned = System.Text.Json.JsonDocument.Parse(home.ReadConfig("musikcube/themes/padajayanya.json")).RootElement;
+        Assert.Equal("padajayanya", owned.GetProperty("name").GetString());
+        Assert.Equal(1, owned.GetProperty("schemaVersion").GetInt32());
+        Assert.Equal("pj-everforest-dark", adapter.ReadCurrent().Theme);
+    }
+
+    [Fact]
+    public void Musikcube_Plan_RefusesToChangeSettingsWhileRunning()
+    {
+        using var home = MusikcubeHome(running: true);
+        var plan = new MusikcubeAdapter(home.Env).Plan(new ToolSettings("pj-nord", null));
+        Assert.True(plan.IsBlocked);
+        Assert.Contains("quit musikcube first", plan.Errors.Single());
+    }
 }

@@ -36,9 +36,16 @@ other setting of a tool. See `DESIGN.md` for the design.
 | lsd       | yes   | no   | next run                                            |
 | tmux      | yes   | no   | immediately, in the running tmux server             |
 | zellij    | yes   | no   | immediately (not tested)                            |
+| btop      | yes   | no   | immediately (btop 1.3.1 or later)                   |
+| musikcube | yes   | no   | next start of musikcube                             |
 | claude    | yes   | no   | immediately (the first change may need a restart)  |
 
 Tools that are not installed are skipped. `claude` is Claude Code.
+
+musikcube writes its whole `settings.json` when it exits. The first theme
+change therefore needs musikcube to be closed; `pj` reports an error
+while it runs. Later changes only write a theme file and work at any
+time.
 
 The built-in theme sets do not cover fish and lsd yet. Use
 `pj theme native fish <theme>` to set the fish theme.
@@ -244,6 +251,8 @@ writes nothing to that file.
 - Claude Code: the first change sets `"theme": "custom:padajayanya"` in
   `~/.claude/settings.json`. Running sessions may need a restart once.
 - zellij: supported but not tested.
+- btop and musikcube: for families without a bundled theme, `pj` ships
+  generated themes named `pj-<set>`, derived from the Alacritty colors.
 - macOS: the paths are prepared but not tested. Font listing uses
   `fc-list`.
 

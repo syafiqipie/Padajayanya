@@ -48,6 +48,8 @@ rewrites a whole config file. It changes only the settings above.
 | tmux      | theme       | owned file, from theme library           | `tmux source-file` |
 | zellij    | theme       | edit `theme` line in `config.kdl`        | automatic          |
 | claude    | theme       | owned custom theme file                  | automatic          |
+| btop      | theme       | edit `color_theme` line in `btop.conf`   | SIGUSR2            |
+| musikcube | theme       | owned theme file                         | next start         |
 
 tmux and zellij are both supported because the user may replace tmux
 with zellij. Each adapter is turned off when its tool is not installed.
@@ -157,6 +159,32 @@ Method:
    `settings.json`.
 6. A `theme` key in a project's `.claude/settings.json` takes precedence
    over the user file. pj does not manage project files.
+
+**btop.** The adapter edits the `color_theme` line in `btop.conf` and
+sends SIGUSR2, which btop 1.3.1 and later handle as a configuration
+reload. For older versions it reports that btop needs a restart. btop
+writes `btop.conf` on exit only after a change in its own menu. Native
+themes: `Default`, `TTY`, the bundled themes (`<prefix>/share/btop/themes`)
+and `~/.config/btop/themes`. pj ships generated themes in `BuiltIn/btop/`
+and writes one to the user theme directory when a plan uses it.
+
+**musikcube.** musikcube selects a theme by the `name` field of a theme
+file, through the `ColorTheme` key in `settings.json`. It reads bundled
+themes and `~/.config/musikcube/themes/*.json` at start, and writes the
+whole `settings.json` when it exits (checked in the 3.0.5 source).
+Method, as for Claude Code:
+
+1. The owned file is `themes/padajayanya.json`, a copy of the chosen
+   theme with `name` set to `padajayanya`. The extra key `pj_theme`
+   records the chosen theme; musikcube ignores unknown keys.
+2. The first change sets `ColorTheme` to `padajayanya`. While musikcube
+   runs, pj refuses this change, because musikcube would overwrite it.
+   Later changes write only the owned file.
+3. Native themes: the bundled themes (found through the executable, also
+   through the Homebrew wrapper script), the user's theme files, and the
+   generated themes in `BuiltIn/musikcube/`. Generated themes give each
+   color as hex and as the nearest xterm 256-color index, for the
+   `UsePaletteColors` setting.
 
 ### 3.2 Phase 2: style
 

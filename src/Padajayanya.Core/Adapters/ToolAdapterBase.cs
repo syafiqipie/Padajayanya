@@ -20,6 +20,19 @@ public abstract class ToolAdapterBase(ToolEnvironment env) : IToolAdapter
 
     protected static string? ReadText(string path) => File.Exists(path) ? File.ReadAllText(path) : null;
 
+    /// <summary>The path with all symbolic links resolved, or the path itself when it cannot be resolved.</summary>
+    protected static string RealPath(string path)
+    {
+        try
+        {
+            return new FileInfo(path).ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? path;
+        }
+        catch (IOException)
+        {
+            return path;
+        }
+    }
+
     protected ChangePlan NotInitialized()
     {
         var plan = new ChangePlan(Id);

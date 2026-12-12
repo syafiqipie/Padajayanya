@@ -8,6 +8,14 @@ Catppuccin, and switches between its light and dark versions.
 `pj` changes only the theme and font settings. It does not change any
 other setting of a tool. See `DESIGN.md` for the design.
 
+## How this project was made
+
+This project is fully vibe coded: an AI coding assistant (Claude Code)
+wrote all of the code, tests and documentation, following the owner's
+requests and decisions in conversation. The owner did not write or
+review the code line by line. Read the code before you rely on it, and
+use `--dry-run` before applying changes to your own configuration files.
+
 ## Terms
 
 - **Theme set**: a named mapping from one theme family to one theme per
